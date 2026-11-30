@@ -7,11 +7,12 @@
 
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 </head>
+
 <body>
 
 <div id="app">
 
-    <!-- Shopping Cart Button: always visible -->
+    <!-- Shopping Cart Button -->
     <button
         v-on:click="toggleCart"
         v-bind:disabled="numberOfItems === 0"
@@ -21,91 +22,162 @@
 
     <!-- Lesson Page -->
     <div v-if="!displayCart">
+
         <h1>{{ message }}</h1>
-        <h2>{{ subject }}</h2>
 
-        <p>Location: {{ location }}</p>
-        <p>Price: {{ price }} per week</p>
-        <p>Spaces available: {{ availability }}</p>
-
-        <img
-            v-bind:src="sub.image"
-            v-bind:alt="sub.alt"
-            width="300"
+        <!-- Display all three lessons -->
+        <div
+            v-for="lesson in lessons"
+            v-bind:key="lesson.id"
         >
 
-        <br><br>
+            <h2>{{ lesson.subject }}</h2>
 
-        <button
-            v-on:click="addToCart"
-            v-bind:disabled="!canAddToCart"
-        >
-            Add to Cart
-        </button>
+            <p>Lesson ID: {{ lesson.id }}</p>
+            <p>Location: {{ lesson.location }}</p>
+            <p>Price: £{{ lesson.price }} per week</p>
+            <p>Spaces available: {{ lesson.availability }}</p>
+
+            <img
+                v-bind:src="lesson.image"
+                v-bind:alt="lesson.alt"
+                width="300"
+            >
+
+            <br><br>
+
+            <!-- Add To Cart Button -->
+            <button
+                v-on:click="addToCart(lesson)"
+                v-bind:disabled="!canAddToCart(lesson)"
+            >
+                Add To Cart
+            </button>
+
+            <hr>
+
+        </div>
+
     </div>
 
     <!-- Shopping Cart Page -->
     <div v-else>
+
         <h1>Shopping Cart</h1>
 
         <p>Number of items: {{ numberOfItems }}</p>
 
         <ul>
-            <li v-for="(lessonId, index) in cart" v-bind:key="index">
+            <li
+                v-for="(lessonId, index) in cart"
+                v-bind:key="index"
+            >
                 Lesson ID: {{ lessonId }}
             </li>
         </ul>
+
     </div>
 
 </div>
 
 <script>
+
 const { createApp } = Vue;
 
 const myApp = createApp({
+
     data() {
         return {
-            id: 1001,
-            message: "After-school Lesson",
-            subject: "Maths",
-            location: "Hendon",
-            price: "£50",
-            availability: 5,
-            cart: [],
-            displayCart: false,
 
-            sub: {
-                image: "images/maths.jpg",
-                alt: "maths formula"
-            }
+            message: "After-school Lessons",
+
+            // Three lessons
+            lessons: [
+
+                {
+                    id: 1001,
+                    subject: "Maths",
+                    location: "Hendon",
+                    price: 50,
+                    availability: 5,
+                    image: "images/maths.jpg",
+                    alt: "Maths lesson"
+                },
+
+                {
+                    id: 1002,
+                    subject: "Physics",
+                    location: "Brent Cross",
+                    price: 45,
+                    availability: 5,
+                    image: "images/physics.jpg",
+                    alt: "English lesson"
+                },
+
+                {
+                    id: 1003,
+                    subject: "Chemistry",
+                    location: "Colindale",
+                    price: 55,
+                    availability: 5,
+                    image: "images/chemistry.jpg",
+                    alt: "Science lesson"
+                }
+
+            ],
+
+            cart: [],
+            displayCart: false
+
         };
     },
 
     methods: {
-        addToCart() {
-            if (this.availability > 0) {
-                this.cart.push(this.id);
-                this.availability--;
+
+        // Add selected lesson to cart
+        addToCart(lesson) {
+
+            if (this.canAddToCart(lesson)) {
+
+                this.cart.push(lesson.id);
+
+                lesson.availability--;
+
             }
+
         },
 
+        // Check lesson availability
+        canAddToCart(lesson) {
+
+            return lesson.availability > 0;
+
+        },
+
+        // Toggle between lessons and shopping cart
         toggleCart() {
+
             this.displayCart = !this.displayCart;
+
         }
+
     },
 
     computed: {
-        canAddToCart() {
-            return this.availability > 0;
-        },
 
+        // Calculate number of items in cart
         numberOfItems() {
+
             return this.cart.length;
+
         }
+
     }
+
 });
 
 myApp.mount('#app');
+
 </script>
 
 </body>
