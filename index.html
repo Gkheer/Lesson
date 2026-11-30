@@ -15,7 +15,7 @@
     <!-- Shopping Cart Button -->
     <button
         v-on:click="toggleCart"
-        v-bind:disabled="numberOfItems === 0"
+        v-bind:disabled="numberOfItems === 0 && !displayCart"
     >
         {{ displayCart ? 'Back to Lessons' : 'Shopping Cart (' + numberOfItems + ')' }}
     </button>
@@ -60,7 +60,7 @@
 
     </div>
 
-    <!-- Shopping Cart Page -->
+    <!-- Shopping Cart and Checkout Page -->
     <div v-else>
 
         <h1>Shopping Cart</h1>
@@ -75,6 +75,52 @@
                 Lesson ID: {{ lessonId }}
             </li>
         </ul>
+
+        <hr>
+
+        <!-- Customer Checkout Form -->
+        <h2>Checkout</h2>
+
+        <p>Please enter your details to complete your order.</p>
+
+        <div>
+            <label>Customer Name:</label>
+            <br>
+
+            <input
+                type="text"
+                v-model="order.name"
+                placeholder="Enter your name"
+            >
+        </div>
+
+        <br>
+
+        <div>
+            <label>Telephone Number:</label>
+            <br>
+
+            <input
+                type="tel"
+                v-model="order.telephone"
+                placeholder="Enter your telephone number"
+            >
+        </div>
+
+        <br>
+
+        <!-- Checkout Button -->
+        <button
+            v-on:click="checkout"
+            v-bind:disabled="!isOrderValid"
+        >
+            Checkout
+        </button>
+
+        <!-- Order Confirmation Message -->
+        <p v-if="orderConfirmed">
+            Thank you, {{ confirmedName }}! Your order has been confirmed.
+        </p>
 
     </div>
 
@@ -127,7 +173,18 @@ const myApp = createApp({
             ],
 
             cart: [],
-            displayCart: false
+
+            displayCart: false,
+
+            // Customer order information
+            order: {
+                name: "",
+                telephone: ""
+            },
+
+            // Order confirmation
+            orderConfirmed: false,
+            confirmedName: ""
 
         };
     },
@@ -159,6 +216,26 @@ const myApp = createApp({
 
             this.displayCart = !this.displayCart;
 
+        },
+
+        // Checkout and confirm order
+        checkout() {
+
+            if (this.isOrderValid && this.cart.length > 0) {
+
+                this.confirmedName = this.order.name;
+
+                this.orderConfirmed = true;
+
+                // Empty the shopping cart
+                this.cart = [];
+
+                // Reset customer details
+                this.order.name = "";
+                this.order.telephone = "";
+
+            }
+
         }
 
     },
@@ -169,6 +246,14 @@ const myApp = createApp({
         numberOfItems() {
 
             return this.cart.length;
+
+        },
+
+        // Check whether all customer details have been entered
+        isOrderValid() {
+
+            return this.order.name.trim() !== "" &&
+                   this.order.telephone.trim() !== "";
 
         }
 
