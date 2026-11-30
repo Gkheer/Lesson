@@ -13,10 +13,7 @@
 <div id="app">
 
     <!-- Shopping Cart Button -->
-    <button
-        v-on:click="toggleCart"
-        v-bind:disabled="numberOfItems === 0 && !displayCart"
-    >
+    <button v-on:click="toggleCart">
         {{ displayCart ? 'Back to Lessons' : 'Shopping Cart (' + numberOfItems + ')' }}
     </button>
 
@@ -25,11 +22,8 @@
 
         <h1>{{ message }}</h1>
 
-        <!-- Display all three lessons -->
-        <div
-            v-for="lesson in lessons"
-            v-bind:key="lesson.id"
-        >
+        <!-- Display all lessons -->
+        <div v-for="lesson in lessons" v-bind:key="lesson.id">
 
             <h2>{{ lesson.subject }}</h2>
 
@@ -67,18 +61,40 @@
 
         <p>Number of items: {{ numberOfItems }}</p>
 
-        <ul>
-            <li
-                v-for="(lessonId, index) in cart"
-                v-bind:key="index"
-            >
-                Lesson ID: {{ lessonId }}
-            </li>
-        </ul>
-
         <hr>
 
-        <!-- Customer Checkout Form -->
+        <!-- Order Summary -->
+        <h2>Order Summary</h2>
+
+        <template v-for="lesson in lessons" v-bind:key="lesson.id">
+
+            <div v-if="countItems(lesson.id) > 0">
+
+                <p>
+                    {{ lesson.subject }}
+                    - Quantity: {{ countItems(lesson.id) }}
+                </p>
+
+                <p>
+                    Price per week: £{{ lesson.price }}
+                </p>
+
+                <!-- Remove Button -->
+                <button v-on:click="removeFromCart(lesson)">
+                    Remove
+                </button>
+
+                <hr>
+
+            </div>
+
+        </template>
+
+        <p v-if="numberOfItems === 0">
+            Your shopping cart is empty.
+        </p>
+
+        <!-- Checkout Form -->
         <h2>Checkout</h2>
 
         <p>Please enter your details to complete your order.</p>
@@ -112,14 +128,15 @@
         <!-- Checkout Button -->
         <button
             v-on:click="checkout"
-            v-bind:disabled="!isOrderValid"
+            v-bind:disabled="!isOrderValid || numberOfItems === 0"
         >
             Checkout
         </button>
 
-        <!-- Order Confirmation Message -->
+        <!-- Confirmation Message -->
         <p v-if="orderConfirmed">
-            Thank you, {{ confirmedName }}! Your order has been confirmed.
+            Thank you, {{ confirmedName }}!
+            Your order has been confirmed.
         </p>
 
     </div>
@@ -157,7 +174,7 @@ const myApp = createApp({
                     price: 45,
                     availability: 5,
                     image: "images/physics.jpg",
-                    alt: "English lesson"
+                    alt: "Physics lesson"
                 },
 
                 {
@@ -167,7 +184,7 @@ const myApp = createApp({
                     price: 55,
                     availability: 5,
                     image: "images/chemistry.jpg",
-                    alt: "Science lesson"
+                    alt: "Chemistry lesson"
                 }
 
             ],
@@ -191,7 +208,7 @@ const myApp = createApp({
 
     methods: {
 
-        // Add selected lesson to cart
+        // Add lesson to cart
         addToCart(lesson) {
 
             if (this.canAddToCart(lesson)) {
@@ -199,6 +216,8 @@ const myApp = createApp({
                 this.cart.push(lesson.id);
 
                 lesson.availability--;
+
+                this.orderConfirmed = false;
 
             }
 
@@ -211,14 +230,50 @@ const myApp = createApp({
 
         },
 
-        // Toggle between lessons and shopping cart
+        // Count copies of a lesson in the cart
+        countItems(lessonId) {
+
+            let count = 0;
+
+            for (let i = 0; i < this.cart.length; i++) {
+
+                if (this.cart[i] === lessonId) {
+
+                    count++;
+
+                }
+
+            }
+
+            return count;
+
+        },
+
+        // Remove one copy of a lesson
+        removeFromCart(lesson) {
+
+            const index = this.cart.indexOf(lesson.id);
+
+            if (index !== -1) {
+
+                this.cart.splice(index, 1);
+
+                lesson.availability++;
+
+                this.orderConfirmed = false;
+
+            }
+
+        },
+
+        // Switch between lessons and shopping cart
         toggleCart() {
 
             this.displayCart = !this.displayCart;
 
         },
 
-        // Checkout and confirm order
+        // Checkout
         checkout() {
 
             if (this.isOrderValid && this.cart.length > 0) {
@@ -227,10 +282,10 @@ const myApp = createApp({
 
                 this.orderConfirmed = true;
 
-                // Empty the shopping cart
+                // Empty shopping cart
                 this.cart = [];
 
-                // Reset customer details
+                // Reset customer information
                 this.order.name = "";
                 this.order.telephone = "";
 
@@ -242,14 +297,14 @@ const myApp = createApp({
 
     computed: {
 
-        // Calculate number of items in cart
+        // Calculate total cart items
         numberOfItems() {
 
             return this.cart.length;
 
         },
 
-        // Check whether all customer details have been entered
+        // Check customer information
         isOrderValid() {
 
             return this.order.name.trim() !== "" &&
@@ -267,4 +322,5 @@ myApp.mount('#app');
 
 </body>
 </html>
+
 
