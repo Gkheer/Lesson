@@ -22,8 +22,31 @@
 
         <h1>{{ message }}</h1>
 
+    <!-- Sorting Options -->
+     <h2>Sort Lessons</h2>
+     <label>Sort By:</label>
+
+    <select v-model="sortType">
+        <option value="price">Price</option>
+        <option value="availability">Availability</option>
+        <option value="location">Location</option>
+        <option value="subject">Subject</option>
+    </select>
+
+ <br><br>
+
+    <label>
+    <input
+        type="checkbox"
+        v-model="sortAscending"
+    >
+    Display in increasing order
+    </label>
+
+ <hr>
+
         <!-- Display all lessons -->
-        <div v-for="lesson in lessons" v-bind:key="lesson.id">
+        <div v-for="lesson in sortedLessons" v-bind:key="lesson.id">
 
             <h2>{{ lesson.subject }}</h2>
 
@@ -161,6 +184,10 @@ const myApp = createApp({
 
             displayCart: false,
 
+            //sorting
+            sortType: "price",
+            sortAscending: true,
+
             // Customer order information
             order: {
                 name: "",
@@ -275,30 +302,53 @@ const myApp = createApp({
 
     },
 
-    computed: {
+   computed: {
+    
+    // Calculate total cart items
+    numberOfItems() {
+        return this.cart.length;
+    },
 
-        // Calculate total cart items
-        numberOfItems() {
+    // Check customer information
+    isOrderValid() {
+        return this.order.name.trim() !== "" &&
+               this.order.telephone.trim() !== "";
+    },
 
-            return this.cart.length;
+    // Sort lessons
+    sortedLessons() {
 
-        },
+        return [...this.lessons].sort((a, b) => {
+           
+            let result;
 
-        // Check customer information
-        isOrderValid() {
+            if (this.sortType === "price" ||
+                this.sortType === "availability") {
 
-            return this.order.name.trim() !== "" &&
-                   this.order.telephone.trim() !== "";
+                result = a[this.sortType] - b[this.sortType];
+
+            } else {
+
+                result = a[this.sortType].localeCompare(
+                    b[this.sortType]
+                );
+
+            }
+
+            return this.sortAscending ? result : -result;
 
         }
 
-    }
+        )},
+    },
 
 });
 
-myApp.mount('#app');
 
-</script>
+
+ myApp.mount('#app');
+
+ </script>
 
 </body>
 </html>
